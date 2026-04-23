@@ -6,7 +6,8 @@ import { StatusBar } from 'expo-status-bar';
 
 import ProfileScreen from './src/screens/ProfileScreen';
 import PlaceholderScreen from './src/screens/PlaceholderScreen';
-import { Colors } from './src/constants/colors';
+import SettingsScreen from './src/screens/SettingsScreen';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 
 export type RootTabParamList = {
   Profile: undefined;
@@ -17,7 +18,6 @@ export type RootTabParamList = {
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
-// Simple text icon — replace with an icon library (e.g. @expo/vector-icons) later
 function TabIcon({ label, focused }: { label: string; focused: boolean }): React.ReactElement {
   const icons: Record<string, string> = {
     Profile: '👤',
@@ -30,23 +30,32 @@ function TabIcon({ label, focused }: { label: string; focused: boolean }): React
   );
 }
 
-export default function App(): React.ReactElement {
+function ShopScreen(): React.ReactElement {
+  return <PlaceholderScreen title="Shop" />;
+}
+function ApprovalsScreen(): React.ReactElement {
+  return <PlaceholderScreen title="Approvals" />;
+}
+
+// Inner navigator — must be inside ThemeProvider to read theme colors
+function AppNavigator(): React.ReactElement {
+  const { colors, isDark } = useTheme();
+
   return (
     <NavigationContainer>
-      <StatusBar style="light" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Tab.Navigator
         screenOptions={({ route }) => ({
           headerShown: false,
-          tabBarActiveTintColor: Colors.primary,
-          tabBarInactiveTintColor: Colors.textSecondary,
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.textSecondary,
           tabBarStyle: {
-            backgroundColor: Colors.white,
-            borderTopColor: Colors.cardBorder,
-            borderTopWidth: 0.5,
+            backgroundColor: colors.tabBarBackground,
+            borderTopColor: colors.cardBorder,
+            borderTopWidth: 1,
           },
           tabBarLabelStyle: {
             fontSize: 11,
-            fontWeight: '600',
           },
           tabBarIcon: ({ focused }) => (
             <TabIcon label={route.name} focused={focused} />
@@ -54,16 +63,18 @@ export default function App(): React.ReactElement {
         })}
       >
         <Tab.Screen name="Profile" component={ProfileScreen} />
-        <Tab.Screen name="Shop">
-          {() => <PlaceholderScreen title="Shop" />}
-        </Tab.Screen>
-        <Tab.Screen name="Approvals">
-          {() => <PlaceholderScreen title="Approvals" />}
-        </Tab.Screen>
-        <Tab.Screen name="Settings">
-          {() => <PlaceholderScreen title="Settings" />}
-        </Tab.Screen>
+        <Tab.Screen name="Shop" component={ShopScreen} />
+        <Tab.Screen name="Approvals" component={ApprovalsScreen} />
+        <Tab.Screen name="Settings" component={SettingsScreen} />
       </Tab.Navigator>
     </NavigationContainer>
+  );
+}
+
+export default function App(): React.ReactElement {
+  return (
+    <ThemeProvider>
+      <AppNavigator />
+    </ThemeProvider>
   );
 }
