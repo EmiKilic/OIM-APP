@@ -1,4 +1,3 @@
-// OIM Person entity — field names match the OIM REST API v2 schema exactly
 export interface OIMPerson {
   UID_Person: string;
   FirstName: string;
@@ -9,4 +8,6 @@ export interface OIMPerson {
   Department: string;
   Title: string;
   CentralAccount: string;
+  Password?: string;
+  Manager?: string;
 }

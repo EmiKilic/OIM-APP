@@ -6,9 +6,11 @@ import {
   ScrollView,
   Switch,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 import { ThemeColors } from '../constants/colors';
 
 function createStyles(c: ThemeColors) {
@@ -118,6 +120,14 @@ function createStyles(c: ThemeColors) {
 export default function SettingsScreen(): React.ReactElement {
   const { colors, isDark, toggle } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const { logout } = useAuth();
+
+  const handleSignOut = () => {
+    Alert.alert('Abmelden', 'Möchtest du dich wirklich abmelden?', [
+      { text: 'Abbrechen', style: 'cancel' },
+      { text: 'Abmelden', style: 'destructive', onPress: logout },
+    ]);
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -150,30 +160,19 @@ export default function SettingsScreen(): React.ReactElement {
         <View style={styles.card}>
           <View style={[styles.row, styles.rowDivider]}>
             <Text style={styles.rowTitle}>Server</Text>
-            <Text style={styles.rowValue}>your-oim-server</Text>
+            <Text style={styles.rowValue}>itentity-oim-server</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.rowTitle}>Status</Text>
             <View style={styles.statusTag}>
-              <Text style={styles.statusTagText}>Not connected</Text>
+              <Text style={styles.statusTagText}>Connected</Text>
             </View>
           </View>
         </View>
 
-        {/* Account */}
-        <Text style={styles.sectionLabel}>Account</Text>
-        <View style={styles.card}>
-          <View style={[styles.row, styles.rowDivider]}>
-            <Text style={styles.rowTitle}>Signed in as</Text>
-            <Text style={styles.rowValue}>DOMAIN\amorgan</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.rowTitle}>Session</Text>
-            <Text style={styles.rowValue}>Mock (no auth)</Text>
-          </View>
-        </View>
 
-        <TouchableOpacity style={styles.signOutButton} onPress={() => {}}>
+
+        <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
           <Text style={styles.signOutText}>Sign Out</Text>
         </TouchableOpacity>
 

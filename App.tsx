@@ -1,48 +1,44 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text } from 'react-native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
 
+import DashboardScreen from './src/screens/DashboardScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
-import PlaceholderScreen from './src/screens/PlaceholderScreen';
+import ShopScreen from './src/screens/ShopScreen';
+import ApprovalsScreen from './src/screens/ApprovalsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import LoginScreen from './src/screens/LoginScreen';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
 
 export type RootTabParamList = {
-  Profile: undefined;
+  Dashboard: undefined;
   Shop: undefined;
-  Approvals: undefined;
-  Settings: undefined;
+  Aufgaben: undefined;
+  Profil: undefined;
+  Einstellungen: undefined;
+};
+
+type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
+
+const TAB_ICONS: Record<string, { active: IoniconsName; inactive: IoniconsName }> = {
+  Dashboard:    { active: 'home',             inactive: 'home-outline' },
+  Shop:         { active: 'cart',             inactive: 'cart-outline' },
+  Aufgaben:     { active: 'checkmark-circle', inactive: 'checkmark-circle-outline' },
+  Profil:       { active: 'person',           inactive: 'person-outline' },
+  Einstellungen:{ active: 'settings',         inactive: 'settings-outline' },
 };
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
+const Stack = createNativeStackNavigator();
 
-function TabIcon({ label, focused }: { label: string; focused: boolean }): React.ReactElement {
-  const icons: Record<string, string> = {
-    Profile: '👤',
-    Shop: '🛒',
-    Approvals: '✅',
-    Settings: '⚙️',
-  };
-  return (
-    <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.45 }}>{icons[label]}</Text>
-  );
-}
-
-function ShopScreen(): React.ReactElement {
-  return <PlaceholderScreen title="Shop" />;
-}
-function ApprovalsScreen(): React.ReactElement {
-  return <PlaceholderScreen title="Approvals" />;
-}
-
-// Inner navigator — must be inside ThemeProvider to read theme colors
-function AppNavigator(): React.ReactElement {
+function MainTabs(): React.ReactElement {
   const { colors, isDark } = useTheme();
-
   return (
-    <NavigationContainer>
+    <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Tab.Navigator
         screenOptions={({ route }) => ({
@@ -54,19 +50,34 @@ function AppNavigator(): React.ReactElement {
             borderTopColor: colors.cardBorder,
             borderTopWidth: 1,
           },
-          tabBarLabelStyle: {
-            fontSize: 11,
+          tabBarLabelStyle: { fontSize: 10 },
+          tabBarIcon: ({ focused, color, size }) => {
+            const icons = TAB_ICONS[route.name];
+            return <Ionicons name={focused ? icons.active : icons.inactive} size={size} color={color} />;
           },
-          tabBarIcon: ({ focused }) => (
-            <TabIcon label={route.name} focused={focused} />
-          ),
         })}
       >
-        <Tab.Screen name="Profile" component={ProfileScreen} />
+        <Tab.Screen name="Dashboard" component={DashboardScreen} />
         <Tab.Screen name="Shop" component={ShopScreen} />
-        <Tab.Screen name="Approvals" component={ApprovalsScreen} />
-        <Tab.Screen name="Settings" component={SettingsScreen} />
+        <Tab.Screen name="Aufgaben" component={ApprovalsScreen} />
+        <Tab.Screen name="Profil" component={ProfileScreen} />
+        <Tab.Screen name="Einstellungen" component={SettingsScreen} />
       </Tab.Navigator>
+    </>
+  );
+}
+
+function AppNavigator(): React.ReactElement {
+  const { currentUser } = useAuth();
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {currentUser === null ? (
+          <Stack.Screen name="Login" component={LoginScreen} />
+        ) : (
+          <Stack.Screen name="Main" component={MainTabs} />
+        )}
+      </Stack.Navigator>
     </NavigationContainer>
   );
 }
@@ -74,7 +85,9 @@ function AppNavigator(): React.ReactElement {
 export default function App(): React.ReactElement {
   return (
     <ThemeProvider>
-      <AppNavigator />
+      <AuthProvider>
+        <AppNavigator />
+      </AuthProvider>
     </ThemeProvider>
   );
 }
